@@ -1,0 +1,379 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>REIT Analysis Framework — Institutional Grade</title>
+<style>
+  :root {
+    --bg-primary: #ffffff;
+    --bg-secondary: #f5f4f0;
+    --bg-tertiary: #eeecea;
+    --text-primary: #1a1a18;
+    --text-secondary: #6b6a65;
+    --text-tertiary: #9c9a92;
+    --border: rgba(0,0,0,0.12);
+    --border-hover: rgba(0,0,0,0.25);
+    --radius: 8px;
+    --radius-lg: 12px;
+    --purple-50:#EEEDFE;--purple-600:#534AB7;--purple-800:#3C3489;--purple-900:#26215C;
+    --teal-50:#E1F5EE;--teal-600:#0F6E56;--teal-800:#085041;
+    --coral-50:#FAECE7;--coral-600:#993C1D;--coral-800:#712B13;
+    --amber-50:#FAEEDA;--amber-600:#854F0B;--amber-800:#633806;
+    --blue-50:#E6F1FB;--blue-600:#185FA5;--blue-800:#0C447C;
+    --green-50:#EAF3DE;--green-600:#3B6D11;--green-800:#27500A;
+    --red-50:#FCEBEB;--red-600:#A32D2D;--red-800:#791F1F;
+    --pink-50:#FBEAF0;--pink-600:#993556;--pink-800:#72243E;
+    --gray-50:#F1EFE8;--gray-600:#5F5E5A;--gray-800:#444441;
+    --success-bg:#e6f4ea;--success-text:#1e7e34;
+    --warning-bg:#fff3cd;--warning-text:#856404;
+    --danger-bg:#fce8e8;--danger-text:#a32d2d;
+    --info-bg:#e6f1fb;--info-text:#185fa5;
+  }
+  @media(prefers-color-scheme:dark){
+    :root{
+      --bg-primary:#1a1a18;--bg-secondary:#2c2c2a;--bg-tertiary:#3d3d3a;
+      --text-primary:#e8e6de;--text-secondary:#9c9a92;--text-tertiary:#6b6a65;
+      --border:rgba(255,255,255,0.12);--border-hover:rgba(255,255,255,0.25);
+      --success-bg:#1a3a1a;--success-text:#6abf69;
+      --warning-bg:#3a2e10;--warning-text:#e0c068;
+      --danger-bg:#3a1a1a;--danger-text:#e07070;
+      --info-bg:#1a2a3a;--info-text:#70b0e0;
+    }
+  }
+  *{box-sizing:border-box;margin:0;padding:0}
+  body{font-family:-apple-system,BlinkMacSystemFont,'Segoe UI',Roboto,sans-serif;background:var(--bg-tertiary);color:var(--text-primary);line-height:1.7;-webkit-font-smoothing:antialiased}
+  .container{max-width:780px;margin:0 auto;padding:2rem 1.5rem}
+  h1{font-size:24px;font-weight:600;margin:0 0 4px}
+  h2{font-size:18px;font-weight:500;margin:2.5rem 0 1rem;padding-top:1.5rem;border-top:0.5px solid var(--border)}
+  h2:first-of-type{border-top:none;padding-top:0}
+  p.subtitle{font-size:14px;color:var(--text-secondary);margin:0 0 2rem}
+  .nav-tabs{display:flex;gap:6px;margin:0 0 1.25rem;flex-wrap:wrap}
+  .nav-tab{padding:6px 14px;border-radius:var(--radius);font-size:13px;cursor:pointer;background:var(--bg-secondary);color:var(--text-secondary);border:0.5px solid var(--border);transition:all .15s;user-select:none}
+  .nav-tab:hover{border-color:var(--border-hover)}
+  .nav-tab.active{background:var(--info-bg);color:var(--info-text);border-color:transparent}
+  .card{background:var(--bg-primary);border:0.5px solid var(--border);border-radius:var(--radius-lg);padding:1.25rem;margin:0 0 12px}
+  .card h3{font-size:15px;font-weight:500;margin:0 0 6px}
+  .card p{font-size:13.5px;color:var(--text-secondary);line-height:1.7;margin:0}
+  .metric-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:12px;margin:0 0 1.25rem}
+  .metric-card{background:var(--bg-secondary);border-radius:var(--radius);padding:12px 14px}
+  .metric-lbl{font-size:12px;color:var(--text-secondary);margin:0 0 2px}
+  .metric-val{font-size:20px;font-weight:500;color:var(--text-primary);margin:0}
+  .metric-sub{font-size:12px;color:var(--text-tertiary);margin:2px 0 0}
+  .score-bar-bg{height:6px;background:var(--bg-tertiary);border-radius:3px;overflow:hidden;margin-top:6px}
+  .score-bar{height:100%;border-radius:3px;transition:width .4s}
+  .impact-row{display:flex;align-items:center;gap:8px;padding:8px 0;border-bottom:0.5px solid var(--border)}
+  .impact-row:last-child{border-bottom:none}
+  .impact-sector{font-size:13px;color:var(--text-primary);min-width:110px;font-weight:500}
+  .impact-bar-wrap{flex:1;height:8px;background:var(--bg-secondary);border-radius:4px;overflow:hidden}
+  .impact-bar{height:100%;border-radius:4px;transition:width .4s}
+  .impact-note{font-size:12px;color:var(--text-secondary);min-width:80px;text-align:right}
+  .macro-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(155px,1fr));gap:12px;margin:0 0 1.25rem}
+  .macro-card{background:var(--bg-secondary);border-radius:var(--radius);padding:12px 14px;cursor:pointer;transition:outline .15s;user-select:none}
+  .macro-card:hover{outline:1.5px solid var(--border-hover)}
+  .macro-card.active{outline:2px solid var(--info-text)}
+  .macro-label{font-size:12px;color:var(--text-secondary);margin:0 0 2px}
+  .macro-val{font-size:20px;font-weight:500;color:var(--text-primary);margin:0}
+  .tag{display:inline-block;font-size:11px;padding:2px 8px;border-radius:var(--radius);margin-top:6px;font-weight:500}
+  .tag-tail{background:var(--success-bg);color:var(--success-text)}
+  .tag-head{background:var(--danger-bg);color:var(--danger-text)}
+  .tag-neutral{background:var(--bg-secondary);color:var(--text-secondary);border:0.5px solid var(--border)}
+  .section-label{font-size:13px;font-weight:500;color:var(--text-secondary);margin:0 0 8px;text-transform:uppercase;letter-spacing:0.5px}
+  .verdict-box{border-radius:var(--radius-lg);padding:1rem 1.25rem;margin:0 0 1rem}
+  .verdict-bull{background:var(--success-bg)}
+  .verdict-bear{background:var(--danger-bg)}
+  .verdict-neutral{background:var(--warning-bg)}
+  .verdict-title{font-size:14px;font-weight:500;margin:0 0 4px}
+  .verdict-bull .verdict-title{color:var(--success-text)}
+  .verdict-bear .verdict-title{color:var(--danger-text)}
+  .verdict-neutral .verdict-title{color:var(--warning-text)}
+  .verdict-text{font-size:13px;color:var(--text-secondary);margin:0;line-height:1.6}
+  .key-names{font-size:13px;color:var(--text-secondary);margin:0 0 0;line-height:1.6}
+  .key-names span{font-weight:500;color:var(--text-primary)}
+  .wf-row{display:flex;align-items:center;gap:8px;padding:10px 0;border-bottom:0.5px solid var(--border)}
+  .wf-row:last-child{border-bottom:none}
+  .wf-label{flex:1;font-size:13.5px;color:var(--text-secondary)}
+  .wf-label.bold{color:var(--text-primary);font-weight:500}
+  .wf-op{font-size:13px;color:var(--text-tertiary);min-width:18px;text-align:center}
+  .wf-val{font-size:14px;font-weight:500;min-width:80px;text-align:right;color:var(--text-primary);font-family:monospace}
+  .wf-input{width:80px;text-align:right;font-family:monospace;font-size:13px;padding:4px 8px;border:0.5px solid var(--border);border-radius:var(--radius);background:var(--bg-primary);color:var(--text-primary)}
+  .wf-input:focus{outline:2px solid var(--info-text);border-color:transparent}
+  .wf-highlight{background:var(--bg-secondary);margin:4px -12px;padding:10px 12px;border-radius:var(--radius)}
+  .wf-highlight-ffo{background:var(--purple-50)}
+  .wf-highlight-affo{background:var(--teal-50)}
+  .section-tag{display:inline-block;font-size:11px;padding:2px 10px;border-radius:var(--radius);margin:1.25rem 0 8px;font-weight:500}
+  .tag-gaap{background:var(--bg-secondary);color:var(--text-secondary);border:0.5px solid var(--border)}
+  .tag-ffo{background:var(--purple-50);color:var(--purple-800)}
+  .tag-affo{background:var(--teal-50);color:var(--teal-800)}
+  .health-bar{height:6px;border-radius:3px;margin-top:6px;overflow:hidden}
+  .step-dots{display:flex;gap:6px;margin:0 0 1rem}
+  .step-dot{width:8px;height:8px;border-radius:50%;background:var(--bg-tertiary);cursor:pointer;transition:all .15s}
+  .step-dot.active{background:var(--info-text);width:24px;border-radius:4px}
+  .btn{padding:6px 14px;border-radius:var(--radius);font-size:13px;cursor:pointer;background:transparent;color:var(--text-primary);border:0.5px solid var(--border-hover);transition:all .15s}
+  .btn:hover{background:var(--bg-secondary)}
+  .btn:active{transform:scale(0.98)}
+  @media(prefers-color-scheme:dark){
+    .wf-highlight-ffo{background:var(--purple-900)}
+    .wf-highlight-affo{background:var(--teal-800)}
+    .section-tag.tag-ffo{background:var(--purple-900);color:#CECBF6}
+    .section-tag.tag-affo{background:var(--teal-800);color:#9FE1CB}
+  }
+</style>
+</head>
+<body>
+<div class="container">
+
+<h1>REIT analysis framework</h1>
+<p class="subtitle">Institutional-grade toolkit — macro screening, sector selection, and financial analysis</p>
+
+<!-- ============================================ -->
+<!-- SECTION 1: MACRO SCREENING -->
+<!-- ============================================ -->
+<h2>1. Top-down macro screening</h2>
+<p class="section-label">Click a macro variable to see its REIT impact</p>
+<div class="macro-grid" id="macro-cards"></div>
+<div id="macro-detail" class="card" style="display:none"></div>
+<div id="macro-impacts" style="display:none">
+  <p class="section-label" style="margin-top:12px">Sector sensitivity</p>
+  <div id="macro-impact-list"></div>
+</div>
+
+<!-- ============================================ -->
+<!-- SECTION 2: SECTOR SELECTION -->
+<!-- ============================================ -->
+<h2>2. Sector and sub-sector selection</h2>
+<p class="section-label">Select a REIT sector to analyse</p>
+<div class="nav-tabs" id="sector-tabs"></div>
+<div class="metric-grid" id="sector-scores"></div>
+<div id="sector-details"></div>
+<div id="sector-verdict"></div>
+<div id="sector-names"></div>
+
+<!-- ============================================ -->
+<!-- SECTION 3: FINANCIAL ANALYSIS -->
+<!-- ============================================ -->
+<h2>3. Financial statement deep dive</h2>
+
+<div style="display:flex;align-items:center;justify-content:space-between;margin:0 0 4px">
+  <span class="section-tag tag-gaap">GAAP reported</span>
+  <span style="font-size:12px;color:var(--text-tertiary)">Adjust inputs to explore</span>
+</div>
+<div id="wf"></div>
+<div class="metric-grid" id="wf-metrics"></div>
+
+<div class="step-dots" id="wf-dots"></div>
+<div id="wf-step"></div>
+
+</div>
+
+<script>
+// =============================================
+// SECTION 1: MACRO SCREENING
+// =============================================
+const macroData = [
+  {label:"10-year yield",val:"4.25%",tag:"head",tagText:"Headwind",
+   detail:"The 10-year government bond yield is the single most watched macro variable for REITs. When the 10Y rises, REIT prices tend to fall — investors can earn more from 'risk-free' bonds, so the yield premium REITs offer shrinks. Rising rates also increase borrowing costs. Watch the direction, not just the level. A 10Y at 4.5% and falling is more bullish than 3.5% and rising.",
+   impacts:[{s:"Office",p:85,n:"High leverage"},{s:"Residential",p:55,n:"Moderate"},{s:"Retail",p:70,n:"High debt loads"},{s:"Industrial",p:45,n:"Strong demand offsets"},{s:"Data centers",p:40,n:"Long-term leases help"},{s:"Healthcare",p:65,n:"Capital intensive"}],color:"var(--red-600)"},
+  {label:"Yield curve shape",val:"Flat",tag:"neutral",tagText:"Neutral",
+   detail:"The 2Y-10Y spread tells you about growth expectations and lending conditions. A steep curve is generally positive for REITs. An inverted curve historically precedes recessions, meaning rising vacancies and falling rents. Mortgage REITs are directly tied to the curve — they borrow short and lend long, so the steeper the curve, the wider their spread income.",
+   impacts:[{s:"Mortgage REITs",p:95,n:"Directly tied to spread"},{s:"Office",p:60,n:"Recession signal"},{s:"Residential",p:50,n:"Housing demand"},{s:"Retail",p:65,n:"Consumer spending"},{s:"Industrial",p:45,n:"Trade volumes"},{s:"Data centers",p:25,n:"Least sensitive"}],color:"var(--gray-600)"},
+  {label:"Credit spreads",val:"145 bps",tag:"tail",tagText:"Tailwind",
+   detail:"Credit spreads measure the gap between corporate and government bond yields. Tight spreads (under 150bps for IG) mean the debt market is relaxed — REITs can refinance cheaply. Wide spreads (200bps+) signal stress and make borrowing expensive. This is a leading indicator: spreads typically widen before REIT prices drop. Watch the BBB spread specifically — most REITs carry BBB-range ratings.",
+   impacts:[{s:"Office",p:80,n:"Refinancing risk"},{s:"Retail",p:75,n:"Leverage-heavy"},{s:"Residential",p:50,n:"More conservative"},{s:"Industrial",p:55,n:"Moderate leverage"},{s:"Healthcare",p:70,n:"Acquisition-driven"},{s:"Data centers",p:60,n:"Capex-heavy"}],color:"var(--teal-600)"},
+  {label:"GDP growth",val:"2.3%",tag:"tail",tagText:"Tailwind",
+   detail:"Real GDP growth drives demand for virtually all types of real estate. More economic activity means more space needed. The key: look at the trajectory, not the level. Accelerating growth is bullish; decelerating is cautious. Decompose GDP — strong consumer spending favours retail/residential; strong business investment favours office/industrial.",
+   impacts:[{s:"Retail",p:90,n:"Consumer spending"},{s:"Office",p:80,n:"Job growth"},{s:"Industrial",p:75,n:"Trade volumes"},{s:"Residential",p:60,n:"Wage growth"},{s:"Healthcare",p:35,n:"Non-cyclical"},{s:"Data centers",p:30,n:"Secular demand"}],color:"var(--teal-600)"},
+  {label:"Inflation (CPI)",val:"2.8%",tag:"neutral",tagText:"Mixed",
+   detail:"Inflation is a double-edged sword. Positive: leases include rent escalators tied to CPI, and property values rise with inflation. Negative: high inflation leads to higher rates and construction costs. The sweet spot is moderate inflation (2-3%) — enough to push rents up without triggering aggressive tightening.",
+   impacts:[{s:"Industrial",p:30,n:"Strong pricing power"},{s:"Residential",p:40,n:"Short lease terms help"},{s:"Retail",p:55,n:"Depends on lease type"},{s:"Office",p:65,n:"Long leases lag"},{s:"Healthcare",p:60,n:"Reimbursement risk"},{s:"Data centers",p:50,n:"Power costs rise"}],color:"var(--gray-600)"},
+  {label:"Cap rate environment",val:"5.8%",tag:"head",tagText:"Headwind",
+   detail:"Cap rates (NOI / property value) are real estate's discount rate. Rising cap rates = falling property values. They follow the 10Y yield with a lag. The 'cap rate spread' (cap rate minus 10Y) tells you if real estate is cheap vs bonds. Historical average: 150-250bps. Below 100bps = expensive. Above 300bps = cheap. Track by sector — industrial can be 200bps below office.",
+   impacts:[{s:"Office",p:90,n:"Highest cap rate risk"},{s:"Retail",p:80,n:"Repricing ongoing"},{s:"Healthcare",p:70,n:"Valuation pressure"},{s:"Residential",p:55,n:"Tight supply buffers"},{s:"Industrial",p:45,n:"Demand compression"},{s:"Data centers",p:40,n:"AI demand offsets"}],color:"var(--red-600)"}
+];
+
+const mCardsEl=document.getElementById('macro-cards');
+const mDetailEl=document.getElementById('macro-detail');
+const mImpactsEl=document.getElementById('macro-impacts');
+const mImpactList=document.getElementById('macro-impact-list');
+
+macroData.forEach((d,i)=>{
+  const c=document.createElement('div');
+  c.className='macro-card';
+  c.innerHTML=`<p class="macro-label">${d.label}</p><p class="macro-val">${d.val}</p><span class="tag tag-${d.tag}">${d.tagText}</span>`;
+  c.onclick=()=>selectMacro(i);
+  mCardsEl.appendChild(c);
+});
+
+function selectMacro(i){
+  document.querySelectorAll('.macro-card').forEach((c,j)=>c.classList.toggle('active',j===i));
+  const d=macroData[i];
+  mDetailEl.style.display='block';
+  mDetailEl.innerHTML=`<h3>${d.label}</h3><p>${d.detail}</p>`;
+  mImpactsEl.style.display='block';
+  mImpactList.innerHTML='';
+  d.impacts.forEach(imp=>{
+    const r=document.createElement('div');r.className='impact-row';
+    r.innerHTML=`<span class="impact-sector">${imp.s}</span><div class="impact-bar-wrap"><div class="impact-bar" style="width:${imp.p}%;background:${d.color}"></div></div><span class="impact-note">${imp.n}</span>`;
+    mImpactList.appendChild(r);
+  });
+}
+selectMacro(0);
+
+// =============================================
+// SECTION 2: SECTOR SELECTION
+// =============================================
+const sectors=[
+  {name:"Industrial / logistics",scores:{demand:9,supply:6,pricing:8,secular:9,defensiveness:6,barrier:7},
+   demand:"E-commerce penetration continues to drive warehouse demand. Every $1B in online sales requires ~1.25M sq ft of distribution space. Near-shoring and supply chain resilience trends add a second demand driver. 3PL firms expanding aggressively. Vacancy rates in top-tier logistics markets remain historically tight at 4-6%.",
+   supply:"New construction picked up significantly in 2024-2025, the highest on record. However, starts have slowed as financing costs rose and infill land became scarce. Watch pipeline-to-stock ratio: above 5% signals potential oversupply. Speculative development has declined — a positive signal.",
+   pricing:"Rent growth moderated from 15-20% peaks but remains healthy at 4-7%. Embedded rent bumps (3-4% annually) provide a floor. Mark-to-market opportunity is substantial — many in-place rents are 20-40% below market, meaning same-store NOI will grow as leases roll.",
+   secular:"Strongest tailwinds of any sector. E-commerce still only ~20-25% of retail. AI and automation require larger fulfilment centres. Cold chain logistics emerging. Reshoring adds incremental demand.",
+   verdict:"bull",vTitle:"Strong overweight candidate",vText:"Best combination of secular demand tailwinds and embedded rent growth. Focus on infill locations with high barriers to entry. Avoid commodity-grade suburban warehouses.",
+   names:"Prologis (PLD), GLP, Goodman Group (GMG), Rexford Industrial"},
+  {name:"Data centers",scores:{demand:10,supply:5,pricing:8,secular:10,defensiveness:8,barrier:9},
+   demand:"AI training and inference driving unprecedented demand. Hyperscalers signing multi-hundred-megawatt leases. Enterprise cloud migration continues. Vacancy near zero in primary markets. Interconnection revenue adds sticky, high-margin income.",
+   supply:"Construction takes 18-36 months. Power procurement is the binding constraint. Many markets face multi-year waits for grid connections. Costs: $10-11M per MW. Even massive capital can't overcome physical power constraints quickly.",
+   pricing:"Lease rates firming, especially for AI-ready capacity (40+ kW/rack). Escalators typically 2-3% on 10-15 year terms. Operating costs (power, cooling) rising too — watch net effective rent growth, not headline rates.",
+   secular:"Strongest secular tailwind of any sector. AI compute growing exponentially. Edge computing, IoT, 5G add demand layers. Data sovereignty driving in-country builds. Question: will REITs capture economics vs hyperscalers self-building?",
+   verdict:"bull",vTitle:"Strong overweight — watch valuation",vText:"Demand exceptional, supply genuinely constrained by power. Risk is valuation — much AI tailwind may be priced in. Focus on operators with secured power and hyperscaler relationships. Be disciplined on entry price.",
+   names:"Equinix (EQIX), Digital Realty (DLR), Keppel DC REIT"},
+  {name:"Residential",scores:{demand:7,supply:7,pricing:7,secular:7,defensiveness:8,barrier:6},
+   demand:"Driven by household formation, urbanisation, persistent housing undersupply. Demand is relatively inelastic — people always need housing, making this defensive. Immigration and population growth are key variables. Remote work redistributed demand toward secondary cities and suburbs.",
+   supply:"Varies enormously by submarket. Many urban cores face structural undersupply. Some Sun Belt markets that attracted heavy development in 2021-2023 now face temporary oversupply. Analyse at metro/submarket level — national averages mislead. Regulatory barriers to construction are a key differentiator.",
+   pricing:"Normalised at 2-4% annually, roughly in line with wage growth. Occupancy 94-96%. Key ceiling: rent-to-income ratios above 30% make further increases difficult regardless of supply/demand.",
+   secular:"Favourable demographics — millennials in peak household formation, persistent undersupply, growing acceptance of renting. Single-family rental emerging. Risk: rent control measures spreading in many jurisdictions.",
+   verdict:"neutral",vTitle:"Market-weight — submarket selection critical",vText:"Defensive core holding but moderate returns. Wide submarket dispersion means selection matters enormously. Favour markets with regulatory supply barriers and strong employment. Avoid markets where 2021-2023 construction is delivering into softening demand.",
+   names:"AvalonBay (AVB), Equity Residential (EQR), UNITE Group, Ascendas REIT"},
+  {name:"Retail / malls",scores:{demand:5,supply:3,pricing:5,secular:3,defensiveness:4,barrier:5},
+   demand:"Bifurcated. Class A malls stabilised with renewed tenant interest via omnichannel. Grocery-anchored centres resilient. Class B/C continue losing tenants. Key distinction: experiential retail (can't move online) vs commodity retail (can).",
+   supply:"Virtually no new mall construction — the era of building malls is over. This supply drought is the bull case: as weaker properties close, surviving high-quality malls gain pricing power from reduced competition.",
+   pricing:"Highly variable. Trophy malls push 3-5% increases. Mid-tier offering concessions. Net effective rents (after free rent and TI) are the true metric. Re-leasing spreads positive for top-tier, negative for lower quality.",
+   secular:"E-commerce remains structural headwind, though penetration growth has slowed. Future is experiential — food halls, fitness, healthcare, entertainment. Strongest trend is bifurcation: quality matters more than ever.",
+   verdict:"neutral",vTitle:"Selective opportunities — quality is everything",vText:"Avoid the sector broadly but selectively overweight Class A operators. Lack of new supply creates scarcity for the best properties. Focus on grocery-anchored and irreplaceable urban retail. Avoid any significant B/C exposure.",
+   names:"Simon Property Group (SPG), Unibail-Rodamco-Westfield (URW), Federal Realty (FRT), CapitaLand Integrated Commercial Trust (CICT)"},
+  {name:"Office",scores:{demand:3,supply:4,pricing:3,secular:2,defensiveness:3,barrier:4},
+   demand:"Most structurally challenged sector. Remote/hybrid work permanently reduced demand by an estimated 15-25%. Utilisation rates well below pre-2020 levels. However, Class A trophy buildings with premium amenities seeing stronger activity. Flight to quality is intense.",
+   supply:"New supply slowed dramatically. But demand fell faster, leading to rising vacancies (15-20%+ in many US markets). Shadow supply (sublease space) adds further pressure. The effective problem is existing vacant space, not new construction.",
+   pricing:"Under severe pressure. Headline rents may look stable but landlords offering enormous concessions — 12-18 months free rent, $100-200+/sq ft TI. Net effective rents often 20-30% below headline. Only exception: trophy Class A in supply-constrained markets.",
+   secular:"Headwinds are structural, not cyclical. Hybrid work is permanent. AI may further reduce office headcount. Counter-thesis: space per employee may increase. But even optimistic scenarios imply flat demand.",
+   verdict:"bear",vTitle:"Underweight — structural decline",vText:"Avoid for most investors. If you must, restrict to trophy CBD assets in supply-constrained markets with strong tenant credit. Average office REIT faces years of declining net effective rents. Conversion to residential/mixed-use is the endgame for many B/C properties.",
+   names:"Boston Properties (BXP), SL Green, Dexus, Manulife US REIT (cautionary example)"},
+  {name:"Healthcare",scores:{demand:8,supply:5,pricing:6,secular:8,defensiveness:9,barrier:7},
+   demand:"Demographic-driven and predictable. Ageing populations in developed markets are the primary driver — 65+ is the fastest-growing cohort. Sustained demand for senior housing, skilled nursing, medical office, and life science labs. Life sciences cooled from overheated levels.",
+   supply:"Varies by sub-sector. Senior housing saw 2017-2019 overbuilding, now absorbed with new starts at multi-year lows — favourable for 2026-2028. Medical office disciplined. Life science had speculative boom in 2021-2023, creating temporary oversupply in Boston/SF. Skilled nursing effectively frozen by regulation.",
+   pricing:"Moderate but stable. Triple-net leases with 2-3% escalators. Senior housing occupancy recovering from pandemic lows. Key risk: tenant credit quality — healthcare operators have thin margins and are sensitive to government reimbursement rates.",
+   secular:"Among the strongest tailwinds. US 65+ population projected to grow from ~60M to ~80M by 2040. Similar trends in developed Asia and Europe. Risk: government reimbursement policy changes. Life sciences tied to volatile biotech funding cycles.",
+   verdict:"bull",vTitle:"Overweight — best defensive sector",vText:"Rare combination of strong secular demand, defensive characteristics, and improving supply picture. Favour senior housing and medical office. Be cautious on life science until oversupply absorbed. Avoid concentrated single-operator exposure — tenant credit risk is the Achilles heel.",
+   names:"Welltower (WELL), Ventas (VTR), Healthpeak (PEAK), Parkway Life REIT"}
+];
+
+const scoreLabels={demand:"Demand strength",supply:"Supply discipline",pricing:"Pricing power",secular:"Secular tailwind",defensiveness:"Defensiveness",barrier:"Barriers to entry"};
+const scoreColors={demand:"var(--blue-600)",supply:"var(--teal-600)",pricing:"var(--amber-600)",secular:"var(--purple-600)",defensiveness:"var(--green-600)",barrier:"var(--gray-600)"};
+const sTabsEl=document.getElementById('sector-tabs');
+const sScoresEl=document.getElementById('sector-scores');
+const sDetailsEl=document.getElementById('sector-details');
+const sVerdictEl=document.getElementById('sector-verdict');
+const sNamesEl=document.getElementById('sector-names');
+
+sectors.forEach((s,i)=>{const t=document.createElement('div');t.className='nav-tab';t.textContent=s.name;t.onclick=()=>selectSector(i);sTabsEl.appendChild(t);});
+
+function selectSector(i){
+  document.querySelectorAll('.nav-tab').forEach((t,j)=>t.classList.toggle('active',j===i));
+  const s=sectors[i];
+  sScoresEl.innerHTML='';
+  Object.entries(s.scores).forEach(([k,v])=>{
+    const c=document.createElement('div');c.className='metric-card';
+    c.innerHTML=`<p class="metric-lbl">${scoreLabels[k]}</p><div style="display:flex;align-items:center;gap:6px"><span class="metric-val">${v}</span><span style="font-size:13px;color:var(--text-tertiary)">/ 10</span></div><div class="score-bar-bg"><div class="score-bar" style="width:${v*10}%;background:${scoreColors[k]}"></div></div>`;
+    sScoresEl.appendChild(c);
+  });
+  sDetailsEl.innerHTML=`
+    <div class="card"><h3>Demand drivers</h3><p>${s.demand}</p></div>
+    <div class="card"><h3>Supply dynamics</h3><p>${s.supply}</p></div>
+    <div class="card"><h3>Pricing power</h3><p>${s.pricing}</p></div>
+    <div class="card"><h3>Secular trends</h3><p>${s.secular}</p></div>`;
+  const vc=s.verdict==='bull'?'verdict-bull':s.verdict==='bear'?'verdict-bear':'verdict-neutral';
+  sVerdictEl.innerHTML=`<div class="verdict-box ${vc}"><p class="verdict-title">${s.vTitle}</p><p class="verdict-text">${s.vText}</p></div>`;
+  sNamesEl.innerHTML=`<p class="key-names"><span>Key names: </span>${s.names}</p>`;
+}
+selectSector(0);
+
+// =============================================
+// SECTION 3: EARNINGS WATERFALL
+// =============================================
+const wfDefaults={revenue:1200,opex:480,interest:120,depreciation:280,gains:40,taxother:30,recurCapex:65,straightLine:15,leaseCommissions:12,tenantImprovements:18,shares:200};
+let wfVals={...wfDefaults};
+
+const wfSteps=[
+  {title:"The depreciation distortion",text:"A REIT owns $5B in properties depreciated over 40 years, creating ~$125M in annual depreciation. This non-cash charge crushes GAAP net income — yet properties may actually be appreciating. FFO adds back this phantom expense. This is why P/E ratios are meaningless for REITs."},
+  {title:"FFO vs AFFO — the critical distinction",text:"FFO is the standard but overstates distributable cash. It ignores capex needed to maintain properties — roof replacements, elevator upgrades, lobby renovations aren't optional. AFFO subtracts these recurring costs to show true free cash flow available for dividends. AFFO is what institutional analysts actually focus on."},
+  {title:"The recurring vs non-recurring capex trap",text:"This is where companies game the numbers. A REIT labelling routine maintenance as 'non-recurring' capex reports higher AFFO. The fix: look at total capex as % of revenue over 3-5 years. If it's consistently 8-12%, that's the true burden — regardless of categorisation. Compare across peers."},
+  {title:"Same-store NOI — the operating truth",text:"Same-store NOI measures revenue growth at properties owned 12+ months. Decompose it: rent-driven growth is sustainable; occupancy-driven has a ceiling (can't exceed 100%). Check whether same-store NOI growth exceeds inflation — if not, the REIT is losing real purchasing power."},
+  {title:"Payout ratio and dividend sustainability",text:"Divide annual dividend by AFFO per share. Below 75% = strong buffer. 80-90% = sustainable if AFFO is stable. Above 90% = warning — no margin of safety. Always use AFFO, never FFO. A dividend cut is the single most destructive event for a REIT's share price."}
+];
+
+let wfCurrentStep=0;
+
+function renderWF(){
+  const v=wfVals;
+  const ni=v.revenue-v.opex-v.interest-v.depreciation-v.gains-v.taxother;
+  const ffo=ni+v.depreciation-v.gains;
+  const affo=ffo-v.recurCapex-v.straightLine-v.leaseCommissions-v.tenantImprovements;
+  const ffoPS=(ffo/v.shares).toFixed(2);
+  const affoPS=(affo/v.shares).toFixed(2);
+  const payoutRatio=82;
+  const divPS=(affo*0.82/v.shares).toFixed(2);
+  const noi=v.revenue-v.opex;
+  const noiMargin=Math.round(noi/v.revenue*100);
+  const capexPct=Math.round((v.recurCapex+v.leaseCommissions+v.tenantImprovements)/v.revenue*100);
+
+  function inp(key,val){return `<input class="wf-input" type="number" value="${val}" onchange="wfUpd('${key}',this.value)">`;}
+
+  document.getElementById('wf').innerHTML=`
+    <div class="wf-row"><span class="wf-label bold">Total revenue</span><span class="wf-op"></span>${inp('revenue',v.revenue)}</div>
+    <div class="wf-row"><span class="wf-label">Property operating expenses</span><span class="wf-op">−</span>${inp('opex',v.opex)}</div>
+    <div class="wf-row"><span class="wf-label">Interest expense</span><span class="wf-op">−</span>${inp('interest',v.interest)}</div>
+    <div class="wf-row"><span class="wf-label">Depreciation & amortisation</span><span class="wf-op">−</span>${inp('depreciation',v.depreciation)}</div>
+    <div class="wf-row"><span class="wf-label">Gains on property sales</span><span class="wf-op">−</span>${inp('gains',v.gains)}</div>
+    <div class="wf-row"><span class="wf-label">Tax & other</span><span class="wf-op">−</span>${inp('taxother',v.taxother)}</div>
+    <div class="wf-row wf-highlight"><span class="wf-label bold">GAAP net income</span><span class="wf-op">=</span><span class="wf-val">${ni}M</span></div>
+    <span class="section-tag tag-ffo">FFO adjustments</span>
+    <div class="wf-row"><span class="wf-label">Add back: depreciation</span><span class="wf-op">+</span><span class="wf-val">${v.depreciation}M</span></div>
+    <div class="wf-row"><span class="wf-label">Remove: property sale gains</span><span class="wf-op">−</span><span class="wf-val">${v.gains}M</span></div>
+    <div class="wf-row wf-highlight-ffo"><span class="wf-label bold" style="color:var(--purple-800)">Funds from operations (FFO)</span><span class="wf-op">=</span><span class="wf-val" style="color:var(--purple-800)">${ffo}M</span></div>
+    <span class="section-tag tag-affo">AFFO adjustments</span>
+    <div class="wf-row"><span class="wf-label">Recurring capital expenditures</span><span class="wf-op">−</span>${inp('recurCapex',v.recurCapex)}</div>
+    <div class="wf-row"><span class="wf-label">Straight-line rent adjustment</span><span class="wf-op">−</span>${inp('straightLine',v.straightLine)}</div>
+    <div class="wf-row"><span class="wf-label">Leasing commissions</span><span class="wf-op">−</span>${inp('leaseCommissions',v.leaseCommissions)}</div>
+    <div class="wf-row"><span class="wf-label">Tenant improvements</span><span class="wf-op">−</span>${inp('tenantImprovements',v.tenantImprovements)}</div>
+    <div class="wf-row wf-highlight-affo"><span class="wf-label bold" style="color:var(--teal-800)">Adjusted FFO (AFFO)</span><span class="wf-op">=</span><span class="wf-val" style="color:var(--teal-800)">${affo}M</span></div>`;
+
+  const payoutColor=payoutRatio>90?'var(--danger-text)':payoutRatio>80?'var(--warning-text)':'var(--success-text)';
+  const payoutBg=payoutRatio>90?'var(--danger-bg)':payoutRatio>80?'var(--warning-bg)':'var(--success-bg)';
+  document.getElementById('wf-metrics').innerHTML=`
+    <div class="metric-card"><p class="metric-lbl">FFO per share</p><p class="metric-val">$${ffoPS}</p><p class="metric-sub">Industry standard</p></div>
+    <div class="metric-card"><p class="metric-lbl">AFFO per share</p><p class="metric-val" style="color:var(--teal-800)">$${affoPS}</p><p class="metric-sub">True free cash flow</p></div>
+    <div class="metric-card"><p class="metric-lbl">Dividend per share</p><p class="metric-val">$${divPS}</p><p class="metric-sub">At ${payoutRatio}% payout</p><div class="health-bar" style="background:${payoutBg}"><div style="width:${payoutRatio}%;height:100%;background:${payoutColor};border-radius:3px"></div></div></div>
+    <div class="metric-card"><p class="metric-lbl">NOI margin</p><p class="metric-val">${noiMargin}%</p><p class="metric-sub">Capex burden: ${capexPct}%</p></div>`;
+}
+
+function wfUpd(key,val){wfVals[key]=parseInt(val)||0;renderWF();}
+
+function renderWFSteps(){
+  const dots=document.getElementById('wf-dots');dots.innerHTML='';
+  wfSteps.forEach((s,i)=>{
+    const d=document.createElement('div');d.className='step-dot'+(i===wfCurrentStep?' active':'');
+    d.onclick=()=>{wfCurrentStep=i;renderWFSteps();};dots.appendChild(d);
+  });
+  const sc=document.getElementById('wf-step');
+  sc.innerHTML=`<div class="card"><h3>${wfSteps[wfCurrentStep].title}</h3><p>${wfSteps[wfCurrentStep].text}</p></div>`;
+  const nav=document.createElement('div');nav.style.cssText='display:flex;gap:8px;margin-top:8px';
+  if(wfCurrentStep>0){const b=document.createElement('button');b.className='btn';b.textContent='Previous';b.onclick=()=>{wfCurrentStep--;renderWFSteps();};nav.appendChild(b);}
+  if(wfCurrentStep<wfSteps.length-1){const b=document.createElement('button');b.className='btn';b.textContent='Next';b.onclick=()=>{wfCurrentStep++;renderWFSteps();};nav.appendChild(b);}
+  sc.appendChild(nav);
+}
+
+renderWF();
+renderWFSteps();
+</script>
+</body>
+</html>
